@@ -107,7 +107,7 @@
   </table>
 
   <h2>キャンパスフォトアルバム</h2>
-  <p>お気に入りのキャンパス写真を追加しましょう。写真は保存され、次にページを開いたときにも表示されます。新しい写真を追加すると、以前の写真は上書きされます。</p>
+  <p>お気に入りのキャンパス写真を追加しましょう。写真は保存され、次にページを開いたときにも表示されます。</p>
 
   <img id="photo" alt="追加したキャンパス写真">
   <div id="dropArea">ここに写真をドラッグ＆ドロップ</div>
@@ -180,7 +180,7 @@
           document.getElementById("photo").src = reader.result;
           document.getElementById("photo").style.display = "block";
         } catch (error) {
-          alert("写真を保存できませんでした。小さい画像を選んでください。");
+          alert("写真を保存できませんでした。");
         }
       };
 
