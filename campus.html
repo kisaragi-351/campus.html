@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>今出川キャンパスへのアクセス＆フォトアルバム</title>
+  <style>
+    body {
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 20px;
+      color: #302638;
+      background-color: #faf8fc;
+      font-family: "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.8;
+    }
+
+    h1 {
+      padding-bottom: 12px;
+      border-bottom: 2px solid #604476;
+      color: #402c52;
+      font-size: 1.85rem;
+      line-height: 1.4;
+    }
+
+    h2 {
+      color: #604476;
+      font-size: 1.3rem;
+    }
+
+    button {
+      padding: 8px 16px;
+      border: 1px solid #604476;
+      border-radius: 6px;
+      color: #fff;
+      background-color: #604476;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      margin-bottom: 32px;
+      border-collapse: collapse;
+      table-layout: fixed;
+      background-color: #fff;
+    }
+
+    th, td {
+      padding: 9px 4px;
+      border: 1px solid #d9cde3;
+      text-align: center;
+    }
+
+    th {
+      color: #402c52;
+      background-color: #eee5f4;
+    }
+
+    #photo {
+      display: none;
+      max-width: min(100%, 360px);
+      height: auto;
+      margin: 0 auto 16px;
+    }
+
+    #dropArea {
+      padding: 32px 12px;
+      border: 1px dashed #80658e;
+      border-radius: 8px;
+      color: #402c52;
+      background-color: #f2ebf6;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>今出川キャンパスへのアクセス＆フォトアルバム</h1>
+
+  <h2>今出川キャンパスまであと何分？</h2>
+  <p>現在地から同志社大学今出川キャンパスまでの直線距離をもとに、徒歩・自転車・車での所要時間を計算します。</p>
+
+  <button type="button" onclick="getLocation()">現在地を取得</button>
+  <p id="distance" aria-live="polite"></p>
+
+  <table>
+    <tr>
+      <th scope="col">移動手段</th>
+      <th scope="col">平均速度</th>
+      <th scope="col">所要時間</th>
+    </tr>
+    <tr>
+      <td>徒歩</td>
+      <td>5km/h</td>
+      <td id="walkTime">―</td>
+    </tr>
+    <tr>
+      <td>自転車</td>
+      <td>15km/h</td>
+      <td id="bikeTime">―</td>
+    </tr>
+    <tr>
+      <td>車</td>
+      <td>40km/h</td>
+      <td id="carTime">―</td>
+    </tr>
+  </table>
+
+  <h2>キャンパスフォトアルバム</h2>
+  <p>お気に入りのキャンパス写真を追加しましょう。写真は保存され、次にページを開いたときにも表示されます。新しい写真を追加すると、以前の写真は上書きされます。</p>
+
+  <img id="photo" alt="追加したキャンパス写真">
+  <div id="dropArea">ここに写真をドラッグ＆ドロップ</div>
+
+  <script>
+    // 今出川キャンパスの座標
+    const campusLat = 35.0295;
+    const campusLon = 135.7593;
+
+    // 2地点間の直線距離を求める関数
+    function calculateDistance(lat1, lon1, lat2, lon2) {
+      const rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad;
+      const dLon = (lon2 - lon1) * rad;
+
+      const a = Math.sin(dLat / 2) ** 2 +
+          Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+          Math.sin(dLon / 2) ** 2;
+
+      return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // 現在地を取得
+    function getLocation() {
+      document.getElementById("distance").textContent = "現在地を取得中…";
+
+      navigator.geolocation.getCurrentPosition(suc);
+      function suc(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const distance = calculateDistance(lat, lon, campusLat, campusLon);
+
+        document.getElementById("distance").textContent =
+            "今出川キャンパスまでの直線距離：約" + distance.toFixed(2) + "km";
+
+        document.getElementById("walkTime").textContent =
+            (distance / 5 * 60).toFixed(1) + "分";
+        document.getElementById("bikeTime").textContent =
+            (distance / 15 * 60).toFixed(1) + "分";
+        document.getElementById("carTime").textContent =
+            (distance / 40 * 60).toFixed(1) + "分";
+      }
+    }
+
+    // 保存した写真を表示
+    const savedPhoto = localStorage.getItem("photo");
+    if (savedPhoto) {
+      document.getElementById("photo").src = savedPhoto;
+      document.getElementById("photo").style.display = "block";
+    }
+
+    // 写真のドラッグ＆ドロップ
+    const dropArea = document.getElementById("dropArea");
+    dropArea.addEventListener("dragover", function(event) {
+      event.preventDefault();
+    });
+
+    dropArea.addEventListener("drop", function(event) {
+      event.preventDefault();
+
+      const file = event.dataTransfer.files[0];
+      if (!file || !file.type.startsWith("image/")) {
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function() {
+        try {
+          localStorage.setItem("photo", reader.result);
+          document.getElementById("photo").src = reader.result;
+          document.getElementById("photo").style.display = "block";
+        } catch (error) {
+          alert("写真を保存できませんでした。小さい画像を選んでください。");
+        }
+      };
+
+      reader.readAsDataURL(file);
+    });
+  </script>
+</body>
+</html>
